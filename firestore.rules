@@ -1,0 +1,137 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: settings
+// Document ID: doctor
+// Fields:
+//   - doctorName: string (required)
+//   - specialty: string (optional)
+//   - phone: string (required)
+//   - whatsapp: string (optional)
+//   - address: string (required)
+//   - workingDays: list of strings (required)
+//   - logoUrl: string (optional)
+//   - profileImageUrl: string (optional)
+//   - heroBgUrl: string (optional)
+//   - heroLocation: string (optional)
+//   - clinicName: string (optional)
+//   - googleMapsEmbedUrl: string (optional)
+//   - instagram: string (optional)
+//   - facebook: string (optional)
+//   - twitter: string (optional)
+//   - gallery: list of strings (optional)
+//   - bio: string (optional)
+//   - education: list of strings (optional)
+//   - languages: list of strings (optional)
+//   - interests: list of strings (optional)
+//   - testimonials: list of objects (optional)
+//
+// Collection: messages
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required)
+//   - email: string (required)
+//   - phone: string (required)
+//   - message: string (required)
+//   - createdAt: timestamp (required)
+//
+// Collection: appointments
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required)
+//   - surname: string (required)
+//   - phone: string (required)
+//   - note: string (optional)
+//   - day: string (required)
+//   - date: string (required)
+//   - time: string (required)
+//   - status: string (required) - 'pending', 'confirmed', 'cancelled'
+//   - createdAt: timestamp (required)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      let adminEmails = ["aalikirmizigul89@gmail.com", "aalikirmizigul@gmail.com", "akirmizigul35@gmail.com"];
+      return isAuthenticated() && request.auth.token.email in adminEmails;
+    }
+
+    function isValidDoctorSettings(data) {
+      return data.keys().hasAll(['doctorName', 'phone', 'address', 'workingDays']) &&
+             data.doctorName is string && data.doctorName.size() > 0 && data.doctorName.size() < 100 &&
+             data.phone is string && data.phone.size() > 0 && data.phone.size() < 30 &&
+             data.address is string && data.address.size() > 0 && data.address.size() < 1000 &&
+             data.workingDays is list && data.workingDays.size() <= 7 &&
+             (!('logoUrl' in data) || data.logoUrl is string) &&
+             (!('profileImageUrl' in data) || data.profileImageUrl is string) &&
+             (!('heroBgUrl' in data) || data.heroBgUrl is string) &&
+             (!('heroLocation' in data) || data.heroLocation is string) &&
+             (!('clinicName' in data) || data.clinicName is string) &&
+             (!('googleMapsEmbedUrl' in data) || data.googleMapsEmbedUrl is string) &&
+             (!('instagram' in data) || data.instagram is string) &&
+             (!('facebook' in data) || data.facebook is string) &&
+             (!('twitter' in data) || data.twitter is string) &&
+             (!('gallery' in data) || (data.gallery is list && data.gallery.size() <= 20)) &&
+             (!('bio' in data) || data.bio is string) &&
+             (!('education' in data) || data.education is list) &&
+             (!('languages' in data) || (data.languages is list && data.languages.size() <= 10)) &&
+             (!('interests' in data) || data.interests is list) &&
+             (!('specialty' in data) || data.specialty is string) &&
+             (!('services' in data) || data.services is list) &&
+             (!('testimonials' in data) || (data.testimonials is list && data.testimonials.size() <= 20));
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'phone', 'message', 'createdAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && data.email.size() > 0 && data.email.size() < 100 &&
+             data.phone is string && data.phone.size() > 0 && data.phone.size() < 30 &&
+             data.message is string && data.message.size() > 0 && data.message.size() < 5000 &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['name', 'surname', 'phone', 'day', 'date', 'time', 'status', 'createdAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.surname is string && data.surname.size() > 0 && data.surname.size() < 100 &&
+             data.phone is string && data.phone.size() > 0 && data.phone.size() < 30 &&
+             data.day is string && data.day.size() > 0 && data.day.size() < 20 &&
+             data.date is string && data.date.size() > 0 && data.date.size() < 20 &&
+             data.time is string && data.time.size() > 0 && data.time.size() < 10 &&
+             data.status in ['pending', 'confirmed', 'cancelled'] &&
+             data.createdAt is timestamp &&
+             (!('note' in data) || (data.note is string && data.note.size() < 2000));
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /settings/doctor {
+      allow read: if true; // Publicly readable for the website
+      allow write: if isAdmin() && isValidDoctorSettings(request.resource.data);
+    }
+
+    match /messages/{messageId} {
+      allow create: if isValidMessage(request.resource.data);
+      allow read, delete: if isAdmin();
+    }
+
+    match /appointments/{appointmentId} {
+      allow create: if isValidAppointment(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

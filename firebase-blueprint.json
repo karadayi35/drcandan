@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "DoctorSettings": {
+      "title": "Doctor Settings",
+      "description": "Configuration settings for the doctor's profile and clinic.",
+      "type": "object",
+      "properties": {
+        "doctorName": { "type": "string", "description": "Full name of the doctor" },
+        "specialty": { "type": "string", "description": "Doctor's specialty" },
+        "bio": { "type": "string", "description": "Doctor's bio" },
+        "interests": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "Doctor's interests"
+        },
+        "education": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "Doctor's education"
+        },
+        "services": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "Doctor's services"
+        },
+        "phone": { "type": "string", "description": "Phone number for the 'Call' button" },
+        "whatsapp": { "type": "string", "description": "WhatsApp number" },
+        "address": { "type": "string", "description": "Clinic address" },
+        "workingDays": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "Days of the week the doctor accepts appointments"
+        },
+        "logoUrl": { "type": "string", "description": "URL for the clinic logo" },
+        "profileImageUrl": { "type": "string", "description": "URL for the doctor's profile image" },
+        "heroBgUrl": { "type": "string", "description": "URL for the hero section background image" },
+        "heroLocation": { "type": "string", "description": "Location text in hero section" },
+        "clinicName": { "type": "string", "description": "Name of the clinic" },
+        "googleMapsEmbedUrl": { "type": "string", "description": "Google Maps embed URL" },
+        "instagram": { "type": "string", "description": "Instagram profile URL" },
+        "facebook": { "type": "string", "description": "Facebook profile URL" },
+        "twitter": { "type": "string", "description": "Twitter/X profile URL" },
+        "gallery": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "List of gallery image URLs"
+        },
+        "languages": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "List of languages spoken by the doctor"
+        },
+        "testimonials": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "text": { "type": "string" },
+              "name": { "type": "string" },
+              "rating": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["doctorName", "phone", "address", "workingDays"]
+    }
+  },
+  "firestore": {
+    "settings/doctor": {
+      "schema": "DoctorSettings",
+      "description": "Global settings for the doctor's profile."
+    }
+  }
+}

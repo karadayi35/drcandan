@@ -1,0 +1,7 @@
+{
+  "name": "Dr. Ahmet Yılmaz - Ortodonti",
+  "description": "Uzm. Dr. Ahmet Yılmaz için modern ve profesyonel ortodonti kliniği web sitesi.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
